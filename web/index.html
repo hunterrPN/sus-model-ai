@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sustainable AI Analyzer</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #1a1f1a;
+      --leaf: #2d5a27;
+      --leaf-light: #4a8c42;
+      --moss: #7aad72;
+      --cream: #f7f4ed;
+      --paper: #fffef9;
+      --gold: #c8a84b;
+      --mist: #e8ede6;
+      --border: rgba(45,90,39,0.15);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--cream);
+      color: var(--ink);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Background texture */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: 
+        radial-gradient(ellipse 80% 60% at 20% 10%, rgba(122,173,114,0.12) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 80% at 80% 90%, rgba(45,90,39,0.08) 0%, transparent 60%),
+        url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%234a8c42' fill-opacity='0.03'%3E%3Ccircle cx='30' cy='30' r='1'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .wrapper {
+      position: relative;
+      z-index: 1;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 60px 24px 80px;
+    }
+
+    /* Header */
+    header {
+      text-align: center;
+      margin-bottom: 64px;
+      animation: fadeDown 0.8s ease both;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--leaf-light);
+      margin-bottom: 16px;
+    }
+
+    .eyebrow::before, .eyebrow::after {
+      content: '';
+      display: block;
+      width: 28px;
+      height: 1px;
+      background: var(--leaf-light);
+      opacity: 0.5;
+    }
+
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(36px, 6vw, 64px);
+      font-weight: 900;
+      color: var(--leaf);
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      margin-bottom: 16px;
+    }
+
+    h1 span {
+      color: var(--gold);
+      font-style: italic;
+    }
+
+    .subtitle {
+      font-size: 16px;
+      color: #666;
+      font-weight: 300;
+      max-width: 420px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+
+
+
+    /* Cards */
+    .card {
+      background: var(--paper);
+      border-radius: 20px;
+      padding: 40px;
+      margin-bottom: 32px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 16px rgba(0,0,0,0.04), 0 1px 0 rgba(255,255,255,0.9) inset;
+      animation: fadeUp 0.6s ease both;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card:nth-child(2) { animation-delay: 0.1s; }
+    .card:nth-child(3) { animation-delay: 0.2s; }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--leaf), var(--moss), var(--gold));
+    }
+
+    .card-number {
+      position: absolute;
+      top: 32px; right: 36px;
+      font-family: 'Playfair Display', serif;
+      font-size: 72px;
+      font-weight: 900;
+      color: var(--mist);
+      line-height: 1;
+      user-select: none;
+    }
+
+    h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--leaf);
+      margin-bottom: 8px;
+    }
+
+    .card-desc {
+      font-size: 13px;
+      color: #888;
+      margin-bottom: 32px;
+      font-weight: 300;
+    }
+
+    /* Form elements */
+    .field { margin-bottom: 20px; }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--leaf);
+      margin-bottom: 8px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    textarea {
+      width: 100%;
+      padding: 14px 16px;
+      border: 1.5px solid var(--mist);
+      border-radius: 10px;
+      font-size: 15px;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      color: var(--ink);
+      background: var(--cream);
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+
+    input:focus, textarea:focus {
+      border-color: var(--leaf-light);
+      box-shadow: 0 0 0 3px rgba(74,140,66,0.1);
+      background: white;
+    }
+
+    textarea { resize: vertical; min-height: 120px; line-height: 1.6; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 8px;
+      background: var(--leaf);
+      color: white;
+      border: none;
+      padding: 15px 32px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 500;
+      font-family: 'DM Sans', sans-serif;
+      cursor: pointer;
+      transition: all 0.25s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.1), transparent);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .btn:hover { background: var(--leaf-light); transform: translateY(-2px); box-shadow: 0 6px 20px rgba(45,90,39,0.3); }
+    .btn:hover::after { opacity: 1; }
+    .btn:active { transform: translateY(0); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+
+    .btn-icon { font-size: 18px; transition: transform 0.3s; }
+    .btn:not(:disabled):hover .btn-icon { transform: rotate(15deg); }
+
+    /* Result box */
+    .result-box {
+      margin-top: 28px;
+      display: none;
+    }
+
+    .result-box.visible { display: block; animation: fadeUp 0.4s ease both; }
+
+    .result-label {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--moss);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .result-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--mist);
+    }
+
+    /* Tags output */
+    .tags-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 20px;
+      background: var(--mist);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .tag {
+      padding: 6px 14px;
+      background: white;
+      border: 1.5px solid var(--border);
+      border-radius: 100px;
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--leaf);
+      animation: popIn 0.3s ease both;
+      transition: all 0.2s;
+    }
+
+    .tag:hover { background: var(--leaf); color: white; border-color: var(--leaf); transform: translateY(-2px); }
+
+    /* Impact report output */
+    .report-content {
+      background: var(--mist);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .report-section {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+      animation: fadeUp 0.4s ease both;
+    }
+
+    .report-section:last-child { border-bottom: none; }
+
+    .report-section-title {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--leaf);
+      margin-bottom: 8px;
+    }
+
+    .report-section-value {
+      font-size: 15px;
+      color: var(--ink);
+      font-weight: 300;
+      line-height: 1.7;
+    }
+
+    .stat-number {
+      font-family: 'Playfair Display', serif;
+      font-size: 36px;
+      font-weight: 700;
+      color: var(--leaf);
+    }
+
+    .stat-unit {
+      font-size: 14px;
+      color: #888;
+      margin-left: 4px;
+    }
+
+    /* Error */
+    .error-box {
+      padding: 16px 20px;
+      background: #fef2f2;
+      border: 1.5px solid #fca5a5;
+      border-radius: 10px;
+      color: #dc2626;
+      font-size: 14px;
+      font-weight: 400;
+    }
+
+    /* Loading */
+    .loading-dots {
+      display: inline-flex;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .loading-dots span {
+      width: 6px;
+      height: 6px;
+      background: currentColor;
+      border-radius: 50%;
+      animation: bounce 1.2s infinite;
+    }
+
+    .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+    .loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      margin-top: 60px;
+      font-size: 12px;
+      color: #aaa;
+      font-weight: 300;
+    }
+
+    /* Animations */
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.85); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes bounce {
+      0%, 60%, 100% { transform: translateY(0); }
+      30% { transform: translateY(-6px); }
+    }
+
+    @media (max-width: 600px) {
+      .card { padding: 28px 24px; }
+      .api-banner { flex-direction: column; align-items: stretch; }
+      .api-key-input-wrap { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+<div class="wrapper">
+
+  <header>
+    <div class="eyebrow">AI Powered</div>
+    <h1>Sustainable <span>Analyzer</span></h1>
+    <p class="subtitle">Eco-friendly products ko tag karo aur unka environmental impact dekho</p>
+  </header>
+
+
+
+  <!-- Module 1: Product Tagger -->
+  <div class="card">
+    <div class="card-number">01</div>
+    <h2>Product Auto Tagger</h2>
+    <p class="card-desc">Product ka naam do — AI relevant sustainability tags generate karega</p>
+
+    <div class="field">
+      <label>Product Name</label>
+      <input type="text" id="product-name" placeholder="e.g. Sugarcane Bagasse Food Tray 5 Compartment" />
+    </div>
+
+    <div class="field">
+      <label>Description <span style="text-transform:none;color:#aaa;font-size:11px;">(optional)</span></label>
+      <textarea id="description" placeholder="Biodegradable, compostable, microwave safe..."></textarea>
+    </div>
+
+    <button class="btn" id="tag-btn" onclick="generateTags()">
+      <span class="btn-icon">🌿</span>
+      <span>Generate Tags</span>
+    </button>
+
+    <div class="result-box" id="tagger-result"></div>
+  </div>
+
+  <!-- Module 3: Impact Report -->
+  <div class="card">
+    <div class="card-number">02</div>
+    <h2>Impact Report Generator</h2>
+    <p class="card-desc">Order items do — AI environmental impact calculate karega</p>
+
+    <div class="field">
+      <label>Order Items <span style="text-transform:none;color:#aaa;font-size:11px;">(JSON format)</span></label>
+      <textarea id="order-items" style="min-height:150px;font-family:monospace;font-size:13px;" placeholder='[
+  {"name": "Bamboo Plates", "quantity": 300},
+  {"name": "Compostable Bags", "quantity": 400}
+]'>[
+  {"name": "Bamboo Plates", "quantity": 300},
+  {"name": "Compostable Bags", "quantity": 400}
+]</textarea>
+    </div>
+
+    <div class="field">
+      <label>Total Quantity <span style="text-transform:none;color:#aaa;font-size:11px;">(optional)</span></label>
+      <input type="number" id="total-qty" placeholder="e.g. 700" />
+    </div>
+
+    <button class="btn" id="impact-btn" onclick="generateImpact()">
+      <span class="btn-icon">📊</span>
+      <span>Generate Impact Report</span>
+    </button>
+
+    <div class="result-box" id="impact-result"></div>
+  </div>
+
+  <footer>Made with 🌱 for a sustainable future &nbsp;·&nbsp; Powered by Claude AI</footer>
+</div>
+
+<script>
+  async function callTagger(name, description) {
+  const res = await fetch('/tag_product', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name, description })
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.detail || 'Server error');
+  return data;
+}
+
+async function callImpact(order_items, order_total_qty) {
+  const res = await fetch('/generate_impact', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ order_items, order_total_qty })
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.detail || 'Server error');
+  return data;
+}
+
+// ---- Module 1: Product Tagger ----
+async function generateTags() {
+  const name = document.getElementById('product-name').value.trim();
+  if (!name) { alert('Product name daalo'); return; }
+  const desc = document.getElementById('description').value.trim();
+
+  const btn = document.getElementById('tag-btn');
+  const result = document.getElementById('tagger-result');
+
+  btn.disabled = true;
+  btn.innerHTML = `<span class="loading-dots"><span></span><span></span><span></span></span> Generating...`;
+  result.className = 'result-box';
+  result.innerHTML = '';
+
+  try {
+    const data = await callTagger(name, desc);
+
+    result.className = 'result-box visible';
+    
+    // Assuming backend returns {primary_category, sub_category, seo_tags, sustainability_filters}
+    let html = `<div class="result-label">Generated Tags & Category</div>`;
+    html += `<div style="padding:16px;background:#f0f7f0;border-radius:10px;margin:12px 0;">`;
+    html += `<strong>Primary Category:</strong> ${data.primary_category || 'N/A'}<br>`;
+    html += `<strong>Sub Category:</strong> ${data.sub_category || 'N/A'}<br>`;
+    html += `</div>`;
+    
+    if (data.seo_tags && data.seo_tags.length > 0) {
+      html += `<div class="tags-container">`;
+      data.seo_tags.forEach((tag, i) => {
+        html += `<span class="tag" style="animation-delay:${i*40}ms">${tag}</span>`;
+      });
+      html += `</div>`;
+    }
+    
+    if (data.sustainability_filters && data.sustainability_filters.length > 0) {
+      html += `<div style="margin-top:16px;"><strong>Sustainability Filters:</strong><br>`;
+      html += data.sustainability_filters.map(f => `<span style="margin-right:8px;">${f}</span>`).join('');
+      html += `</div>`;
+    }
+
+    result.innerHTML = html;
+  } catch (e) {
+    result.className = 'result-box visible';
+    result.innerHTML = `<div class="error-box">⚠️ Error: ${e.message}</div>`;
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = `<span class="btn-icon">🌿</span><span>Generate Tags</span>`;
+}
+
+// ---- Module 3: Impact Report ----
+async function generateImpact() {
+  let items;
+  try {
+    items = JSON.parse(document.getElementById('order-items').value);
+  } catch {
+    alert('Order items valid JSON mein honi chahiye');
+    return;
+  }
+
+  const totalQty = document.getElementById('total-qty').value.trim() || null;
+
+  const btn = document.getElementById('impact-btn');
+  const result = document.getElementById('impact-result');
+
+  btn.disabled = true;
+  btn.innerHTML = `<span class="loading-dots"><span></span><span></span><span></span></span> Analyzing...`;
+  result.className = 'result-box';
+  result.innerHTML = '';
+
+  try {
+    const data = await callImpact(items, totalQty ? Number(totalQty) : null);
+
+    result.className = 'result-box visible';
+    
+    // Assuming backend returns {plastic_saved_kg, carbon_avoided_kg, local_sourcing_impact, impact_statement}
+    let html = `<div class="result-label">Environmental Impact Report</div>`;
+    html += `<div class="report-content">`;
+    
+    html += `<div class="report-section" style="display:grid;grid-template-columns:1fr 1fr;gap:24px;padding:24px;">`;
+    html += `<div><div class="report-section-title">Plastic Saved</div><div class="stat-number">${data.plastic_saved_kg || 'N/A'} <span class="stat-unit">kg</span></div></div>`;
+    html += `<div><div class="report-section-title">Carbon Avoided</div><div class="stat-number">${data.carbon_avoided_kg || 'N/A'} <span class="stat-unit">kg CO₂e</span></div></div>`;
+    html += `</div>`;
+    
+    html += `<div class="report-section"><div class="report-section-title">Local Sourcing Impact</div><div class="report-section-value">${data.local_sourcing_impact || 'N/A'}</div></div>`;
+    
+    html += `<div class="report-section"><div class="report-section-title">Impact Summary</div><div class="report-section-value">${data.impact_statement || 'N/A'}</div></div>`;
+    
+    html += `</div>`;
+
+    result.innerHTML = html;
+  } catch (e) {
+    result.className = 'result-box visible';
+    result.innerHTML = `<div class="error-box">⚠️ Error: ${e.message}</div>`;
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = `<span class="btn-icon">📊</span><span>Generate Impact Report</span>`;
+}
+
+// Enter key support
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('product-name').addEventListener('keydown', e => {
+    if (e.key === 'Enter') generateTags();
+  });
+  document.getElementById('order-items').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      generateImpact();
+    }
+  });
+});
+</script>
+</body>
+</html>
